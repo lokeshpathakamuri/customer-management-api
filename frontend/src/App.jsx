@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
-import { getCustomers } from './api/customers.js'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { deleteCustomer, getCustomers } from './api/customers.js'
 import CustomerForm from './components/CustomerForm.jsx'
 import CustomerTable from './components/CustomerTable.jsx'
 import FeedbackMessage from './components/FeedbackMessage.jsx'
@@ -10,6 +10,9 @@ function App() {
   const [customersError, setCustomersError] = useState('')
   const [feedback, setFeedback] = useState({ message: '', type: 'info' })
   const [customerToEdit, setCustomerToEdit] = useState(null)
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [deletingCustomerId, setDeletingCustomerId] = useState(null)
+  const deleteInProgressRef = useRef(false)
 
   const refreshCustomers = useCallback(async () => {
     setIsLoading(true)
@@ -44,6 +47,48 @@ function App() {
     await refreshCustomers()
   }
 
+  async function handleDeleteCustomer(customer) {
+    if (deleteInProgressRef.current) {
+      return
+    }
+
+    const confirmed = window.confirm(
+      `Delete ${customer.name}? This action cannot be undone.`,
+    )
+
+    if (!confirmed) {
+      return
+    }
+
+    deleteInProgressRef.current = true
+    setIsDeleting(true)
+    setDeletingCustomerId(customer.id)
+    setFeedback({ message: '', type: 'info' })
+
+    try {
+      await deleteCustomer(customer.id)
+
+      if (customerToEdit?.id === customer.id) {
+        setCustomerToEdit(null)
+      }
+
+      setFeedback({
+        message: 'Customer deleted successfully.',
+        type: 'success',
+      })
+      await refreshCustomers()
+    } catch (requestError) {
+      setFeedback({
+        message: requestError.message || 'Unable to delete customer.',
+        type: 'error',
+      })
+    } finally {
+      deleteInProgressRef.current = false
+      setIsDeleting(false)
+      setDeletingCustomerId(null)
+    }
+  }
+
   return (
     <main className="app">
       <header className="app-header">
@@ -63,6 +108,9 @@ function App() {
           isLoading={isLoading}
           error={customersError}
           onEdit={handleEditCustomer}
+          onDelete={handleDeleteCustomer}
+          isDeleting={isDeleting}
+          deletingCustomerId={deletingCustomerId}
         />
       </div>
     </main>

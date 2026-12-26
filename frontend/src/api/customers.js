@@ -55,3 +55,19 @@ export async function updateCustomer(id, customerData) {
 
   return response.json()
 }
+
+export async function deleteCustomer(id) {
+  const response = await fetch(`${CUSTOMERS_API_PATH}/${id}`, {
+    method: 'DELETE',
+  })
+
+  if (!response.ok) {
+    const errorResponse = await response.json().catch(() => null)
+    throw new Error(
+      errorResponse?.message ||
+        `Unable to delete customer: ${response.status} ${response.statusText}`.trim(),
+    )
+  }
+
+  return null
+}

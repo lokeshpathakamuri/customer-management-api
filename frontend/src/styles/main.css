@@ -74,21 +74,46 @@
   border-bottom: 0;
 }
 
-.customer-table__edit {
+.customer-table__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.customer-table__edit,
+.customer-table__delete {
   padding: 0.4rem 0.7rem;
-  border: 1px solid #1d4ed8;
   border-radius: 0.375rem;
-  color: #1d4ed8;
   background: #ffffff;
   font: inherit;
   cursor: pointer;
 }
 
-.customer-table__edit:hover {
+.customer-table__edit {
+  border: 1px solid #1d4ed8;
+  color: #1d4ed8;
+}
+
+.customer-table__edit:hover:not(:disabled) {
   background: #eff6ff;
 }
 
+.customer-table__delete {
+  border: 1px solid #b91c1c;
+  color: #b91c1c;
+}
+
+.customer-table__delete:hover:not(:disabled) {
+  background: #fee2e2;
+}
+
+.customer-table__edit:disabled,
+.customer-table__delete:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .customer-table__edit:focus-visible,
+.customer-table__delete:focus-visible,
 .customer-form__cancel:focus-visible {
   outline: 3px solid #93c5fd;
   outline-offset: 2px;

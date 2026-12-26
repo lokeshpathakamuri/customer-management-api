@@ -1,4 +1,12 @@
-function CustomerTable({ customers, isLoading, error, onEdit }) {
+function CustomerTable({
+  customers,
+  isLoading,
+  error,
+  onEdit,
+  onDelete,
+  isDeleting = false,
+  deletingCustomerId = null,
+}) {
   return (
     <section className="customer-list" aria-labelledby="customer-table-heading">
       <h2 id="customer-table-heading">Customers</h2>
@@ -33,13 +41,26 @@ function CustomerTable({ customers, isLoading, error, onEdit }) {
                   <td>{customer.email}</td>
                   <td>{customer.phone}</td>
                   <td>
-                    <button
-                      className="customer-table__edit"
-                      type="button"
-                      onClick={() => onEdit(customer)}
-                    >
-                      Edit
-                    </button>
+                    <div className="customer-table__actions">
+                      <button
+                        className="customer-table__edit"
+                        type="button"
+                        onClick={() => onEdit(customer)}
+                        disabled={isDeleting}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        className="customer-table__delete"
+                        type="button"
+                        onClick={() => onDelete(customer)}
+                        disabled={isDeleting}
+                      >
+                        {isDeleting && deletingCustomerId === customer.id
+                          ? 'Deleting…'
+                          : 'Delete'}
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
