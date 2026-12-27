@@ -1,0 +1,25 @@
+services:
+  # Runs the Spring Boot customer API.
+  backend:
+    # Build from the project root using the existing backend Dockerfile.
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # Assign a stable local image name and tag.
+    image: customer-api:v1
+    # Publish the API on host port 8080, matching its container port.
+    ports:
+      - "8080:8080"
+
+  # Runs the production React frontend served by Nginx.
+  frontend:
+    # Build using the frontend directory and its Dockerfile.
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    # Assign the frontend image name and tag.
+    image: customer-frontend:v2
+    # Publish Nginx on host port 8081, targeting container port 80.
+    ports:
+      - "8081:80"
+
